@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Quiz - Indovina la Canzone</title>
+    <style>
+        :root {
+            --primary: #1DB954;
+            --secondary: #191414;
+            --accent: #FFFFFF;
+            --error: #E22134;
+            --correct: #1DB954;
+            --background: #121212;
+            --card: #181818;
+            --hover: #282828;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--background), #000000);
+            color: var(--accent);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: var(--card);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, var(--primary), #1ED760);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        .game-container {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .quiz-section {
+            background: var(--card);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .playlist-section {
+            background: var(--card);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .album-art {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 2rem;
+            border-radius: 10px;
+            background: var(--hover);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .album-art img {
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+
+        .audio-player {
+            width: 100%;
+            margin: 2rem 0;
+            background: var(--hover);
+            padding: 1rem;
+            border-radius: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #404040;
+            border-radius: 3px;
+            margin: 1rem 0;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: var(--primary);
+            width: 30%;
+            border-radius: 3px;
+            transition: width 0.1s linear;
+        }
+
+        .time-display {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .option-btn {
+            background: var(--hover);
+            border: 2px solid transparent;
+            color: var(--accent);
+            padding: 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+            text-align: left;
+        }
+
+        .option-btn:hover {
+            background: #383838;
+            transform: translateY(-2px);
+        }
+
+        .option-btn.correct {
+            background: var(--correct);
+            border-color: var(--correct);
+        }
+
+        .option-btn.incorrect {
+            background: var(--error);
+            border-color: var(--error);
+        }
+
+        .lives {
+            display: flex;
+            gap: 0.5rem;
+            margin: 1rem 0;
+            justify-content: center;
+        }
+
+        .life {
+            width: 30px;
+            height: 30px;
+            background: var(--primary);
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .life.lost {
+            background: var(--error);
+            transform: scale(0.8);
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .score {
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: var(--accent);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #1ED760;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(29, 185, 84, 0.1);
+        }
+
+        .playlist-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            background: var(--hover);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .playlist-item:hover {
+            background: #282828;
+        }
+
+        .playlist-item.active {
+            border-left: 4px solid var(--primary);
+        }
+
+        .playlist-item img {
+            width: 50px;
+            height: 50px;
+            border-radius: 5px;
+            object-fit: cover;
+        }
+
+        .song-info {
+            flex: 1;
+        }
+
+        .song-title {
+            font-weight: bold;
+            margin-bottom: 0.2rem;
+        }
+
+        .song-artist {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        .auth-section {
+            background: var(--card);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .token-input {
+            width: 100%;
+            max-width: 400px;
+            padding: 1rem;
+            margin: 1rem 0;
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            background: var(--hover);
+            color: var(--accent);
+            font-size: 1rem;
+        }
+
+        .game-over, .round-result {
+            text-align: center;
+            padding: 2rem;
+            background: var(--card);
+            border-radius: 15px;
+            margin-bottom: 2rem;
+        }
+
+        .result-title {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .final-score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 1rem 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            font-size: 1.2rem;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid var(--primary);
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎵 MUSIC QUIZ 🎵</h1>
+            <p class="subtitle">Ascolta il preview e indovina la canzone!</p>
+        </header>
+
+        <section id="authSection" class="auth-section">
+            <h2>Accedi a Spotify</h2>
+            <p>Incolla il tuo token di accesso Spotify per iniziare a giocare</p>
+            <input type="text" id="spotifyToken" class="token-input" placeholder="Incolla il token Spotify qui...">
+            <button id="startGame" class="btn">INIZIA IL GIOCO</button>
+            <p style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.7;">
+                Ottieni il token da: <a href="https://developer.spotify.com/console/get-playlist-tracks/" target="_blank" style="color: var(--primary);">Spotify Web Console</a>
+            </p>
+        </section>
+
+        <section id="gameSection" class="hidden">
+            <div class="game-info">
+                <div class="score">Punteggio: <span id="score">0</span></div>
+                <div>Canzone: <span id="currentSong">1</span> di <span id="totalSongs">0</span></div>
+            </div>
+
+            <div class="lives">
+                <div class="life" id="life1"></div>
+                <div class="life" id="life2"></div>
+                <div class="life" id="life3"></div>
+            </div>
+
+            <div class="game-container">
+                <div class="quiz-section">
+                    <div class="album-art" id="albumArt">
+                        <span>?</span>
+                    </div>
+
+                    <div class="audio-player">
+                        <div class="progress-bar">
+                            <div class="progress" id="progress"></div>
+                        </div>
+                        <div class="time-display">
+                            <span id="currentTime">0:15</span>
+                            <span id="totalTime">0:30</span>
+                        </div>
+                    </div>
+
+                    <div id="optionsContainer" class="options-grid">
+                        <!-- Le opzioni verranno generate dinamicamente -->
+                    </div>
+
+                    <div class="controls">
+                        <button id="skipBtn" class="btn btn-secondary">SALTA</button>
+                        <button id="nextBtn" class="btn hidden">PROSSIMA</button>
+                    </div>
+                </div>
+
+                <div class="playlist-section">
+                    <h3 style="margin-bottom: 1rem;">Playlist</h3>
+                    <div id="playlistContainer">
+                        <!-- La playlist verrà generata dinamicamente -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="roundResult" class="round-result hidden">
+            <h2 class="result-title" id="resultTitle">RISULTATO</h2>
+            <div class="album-art" id="resultAlbumArt"></div>
+            <h3 id="correctSong">Canzone Corretta</h3>
+            <p id="correctArtist">Artista</p>
+            <button id="continueBtn" class="btn">CONTINUA</button>
+        </section>
+
+        <section id="gameOver" class="game-over hidden">
+            <h2 class="result-title">GAME OVER!</h2>
+            <div class="final-score" id="finalScore">0</div>
+            <p>Hai indovinato <span id="songsGuessed">0</span> canzoni su <span id="totalPlayed">0</span></p>
+            <button id="restartBtn" class="btn">RIGIOCA</button>
+        </section>
+
+        <div id="loading" class="loading hidden">
+            <div class="spinner"></div>
+            <p>Caricamento playlist...</p>
+        </div>
+    </div>
+
+    <script>
+        class MusicQuizGame {
+            constructor() {
+                this.playlistId = '68cVIiAMFO9WSq5YEu1RUE';
+                this.accessToken = '';
+                this.songs = [];
+                this.currentSongIndex = 0;
+                this.score = 0;
+                this.lives = 3;
+                this.usedSongs = new Set();
+                this.audio = new Audio();
+                this.isPlaying = false;
+                this.currentRoundOptions = [];
+                
+                this.initializeEventListeners();
+            }
+
+            initializeEventListeners() {
+                document.getElementById('startGame').addEventListener('click', () => this.startGame());
+                document.getElementById('skipBtn').addEventListener('click', () => this.skipSong());
+                document.getElementById('nextBtn').addEventListener('click', () => this.nextSong());
+                document.getElementById('continueBtn').addEventListener('click', () => this.nextSong());
+                document.getElementById('restartBtn').addEventListener('click', () => this.restartGame());
+
+                this.audio.addEventListener('timeupdate', () => this.updateProgress());
+                this.audio.addEventListener('ended', () => this.onAudioEnd());
+            }
+
+            async startGame() {
+                const token = document.getElementById('spotifyToken').value.trim();
+                if (!token) {
+                    alert('Inserisci un token Spotify valido');
+                    return;
+                }
+
+                this.accessToken = token;
+                document.getElementById('authSection').classList.add('hidden');
+                document.getElementById('loading').classList.remove('hidden');
+
+                try {
+                    await this.loadPlaylist();
+                    this.shuffleSongs();
+                    this.startRound();
+                } catch (error) {
+                    console.error('Errore:', error);
+                    alert('Errore nel caricamento della playlist. Controlla il token.');
+                    this.restartGame();
+                }
+            }
+
+            async loadPlaylist() {
+                const response = await fetch(`https://api.spotify.com/v1/playlists/${this.playlistId}/tracks`, {
+                    headers: {
+                        'Authorization': `Bearer ${this.accessToken}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Errore nel caricamento della playlist');
+                }
+
+                const data = await response.json();
+                this.songs = data.items
+                    .filter(item => item.track && item.track.preview_url)
+                    .map(item => ({
+                        id: item.track.id,
+                        name: item.track.name,
+                        artist: item.track.artists.map(artist => artist.name).join(', '),
+                        preview_url: item.track.preview_url,
+                        album: {
+                            name: item.track.album.name,
+                            images: item.track.album.images
+                        }
+                    }));
+
+                if (this.songs.length === 0) {
+                    throw new Error('Nessuna canzone con preview disponibile nella playlist');
+                }
+
+                this.updatePlaylistDisplay();
+            }
+
+            shuffleSongs() {
+                for (let i = this.songs.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [this.songs[i], this.songs[j]] = [this.songs[j], this.songs[i]];
+                }
+            }
+
+            startRound() {
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('gameSection').classList.remove('hidden');
+                document.getElementById('roundResult').classList.add('hidden');
+                document.getElementById('gameOver').classList.add('hidden');
+
+                if (this.usedSongs.size >= this.songs.length) {
+                    this.endGame();
+                    return;
+                }
+
+                let songIndex;
+                do {
+                    songIndex = Math.floor(Math.random() * this.songs.length);
+                } while (this.usedSongs.has(songIndex));
+
+                this.currentSongIndex = songIndex;
+                this.usedSongs.add(songIndex);
+                this.lives = 3;
+                this.updateLivesDisplay();
+
+                this.prepareRound();
+            }
+
+            prepareRound() {
+                const currentSong = this.songs[this.currentSongIndex];
+                
+                // Nascondi l'immagine dell'album
+                document.getElementById('albumArt').innerHTML = '<span>?</span>';
+                
+                // Genera opzioni
+                this.generateOptions();
+                
+                // Aggiorna UI
+                document.getElementById('currentSong').textContent = this.usedSongs.size;
+                document.getElementById('totalSongs').textContent = this.songs.length;
+                document.getElementById('score').textContent = this.score;
+                document.getElementById('skipBtn').classList.remove('hidden');
+                document.getElementById('nextBtn').classList.add('hidden');
+
+                // Prepara audio
+                this.audio.src = currentSong.preview_url;
+                this.audio.currentTime = 7; // Inizia dal centro del preview
+                
+                // Riproduci automaticamente
+                this.playAudio();
+            }
+
+            generateOptions() {
+                const currentSong = this.songs[this.currentSongIndex];
+                const options = [currentSong];
+                
+                // Aggiungi 3 canzoni casuali come opzioni sbagliate
+                while (options.length < 4) {
+                    const randomIndex = Math.floor(Math.random() * this.songs.length);
+                    const randomSong = this.songs[randomIndex];
+                    if (!options.includes(randomSong) && randomSong.id !== currentSong.id) {
+                        options.push(randomSong);
+                    }
+                }
+                
+                // Mescola le opzioni
+                this.currentRoundOptions = this.shuffleArray(options);
+                this.displayOptions();
+            }
+
+            shuffleArray(array) {
+                const newArray = [...array];
+                for (let i = newArray.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+                }
+                return newArray;
+            }
+
+            displayOptions() {
+                const container = document.getElementById('optionsContainer');
+                container.innerHTML = '';
+
+                this.currentRoundOptions.forEach((song, index) => {
+                    const button = document.createElement('button');
+                    button.className = 'option-btn';
+                    button.textContent = `${song.name} - ${song.artist}`;
+                    button.addEventListener('click', () => this.checkAnswer(song));
+                    container.appendChild(button);
+                });
+            }
+
+            playAudio() {
+                this.audio.play().catch(e => {
+                    console.log('Auto-play non consentito, richiedi interazione utente');
+                });
+                this.isPlaying = true;
+            }
+
+            checkAnswer(selectedSong) {
+                const correctSong = this.songs[this.currentSongIndex];
+                const options = document.querySelectorAll('.option-btn');
+                
+                options.forEach(btn => {
+                    btn.disabled = true;
+                    const btnSong = this.currentRoundOptions.find(s => 
+                        btn.textContent.includes(s.name) && btn.textContent.includes(s.artist)
+                    );
+                    
+                    if (btnSong.id === correctSong.id) {
+                        btn.classList.add('correct');
+                    } else if (btnSong.id === selectedSong.id && selectedSong.id !== correctSong.id) {
+                        btn.classList.add('incorrect');
+                    }
+                });
+
+                if (selectedSong.id === correctSong.id) {
+                    this.score += 10 * this.lives; // Più vite rimaste = più punti
+                    this.showRoundResult(true, correctSong);
+                } else {
+                    this.lives--;
+                    this.updateLivesDisplay();
+                    
+                    if (this.lives > 0) {
+                        // Continua con gli stessi tentativi
+                        this.audio.currentTime = 7;
+                        this.playAudio();
+                    } else {
+                        this.showRoundResult(false, correctSong);
+                    }
+                }
+            }
+
+            showRoundResult(isCorrect, correctSong) {
+                document.getElementById('gameSection').classList.add('hidden');
+                document.getElementById('roundResult').classList.remove('hidden');
+
+                const resultTitle = document.getElementById('resultTitle');
+                const albumArt = document.getElementById('resultAlbumArt');
+                const correctSongEl = document.getElementById('correctSong');
+                const correctArtist = document.getElementById('correctArtist');
+
+                if (isCorrect) {
+                    resultTitle.textContent = 'CORRETTO! 🎉';
+                    resultTitle.style.color = 'var(--correct)';
+                } else {
+                    resultTitle.textContent = 'SBAGLIATO! ❌';
+                    resultTitle.style.color = 'var(--error)';
+                }
+
+                // Mostra copertina album
+                if (correctSong.album.images && correctSong.album.images.length > 0) {
+                    albumArt.innerHTML = `<img src="${correctSong.album.images[0].url}" alt="${correctSong.album.name}">`;
+                } else {
+                    albumArt.innerHTML = '<span>🎵</span>';
+                }
+
+                correctSongEl.textContent = correctSong.name;
+                correctArtist.textContent = correctSong.artist;
+            }
+
+            skipSong() {
+                this.usedSongs.delete(this.currentSongIndex);
+                this.nextSong();
+            }
+
+            nextSong() {
+                this.startRound();
+            }
+
+            updateLivesDisplay() {
+                for (let i = 1; i <= 3; i++) {
+                    const life = document.getElementById(`life${i}`);
+                    if (i <= this.lives) {
+                        life.classList.remove('lost');
+                    } else {
+                        life.classList.add('lost');
+                    }
+                }
+            }
+
+            updateProgress() {
+                const progress = document.getElementById('progress');
+                const currentTime = document.getElementById('currentTime');
+                const totalTime = document.getElementById('totalTime');
+
+                if (this.audio.duration) {
+                    const progressPercent = (this.audio.currentTime / this.audio.duration) * 100;
+                    progress.style.width = `${progressPercent}%`;
+
+                    currentTime.textContent = this.formatTime(this.audio.currentTime);
+                    totalTime.textContent = this.formatTime(this.audio.duration);
+                }
+            }
+
+            formatTime(seconds) {
+                const mins = Math.floor(seconds / 60);
+                const secs = Math.floor(seconds % 60);
+                return `${mins}:${secs.toString().padStart(2, '0')}`;
+            }
+
+            onAudioEnd() {
+                this.isPlaying = false;
+                // Riproduci di nuovo se l'utente sta ancora cercando di indovinare
+                if (this.lives > 0) {
+                    setTimeout(() => {
+                        this.audio.currentTime = 7;
+                        this.playAudio();
+                    }, 1000);
+                }
+            }
+
+            updatePlaylistDisplay() {
+                const container = document.getElementById('playlistContainer');
+                container.innerHTML = '';
+
+                this.songs.forEach((song, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'playlist-item';
+                    
+                    const imageUrl = song.album.images && song.album.images.length > 0 
+                        ? song.album.images[2]?.url || song.album.images[0]?.url 
+                        : '';
+
+                    item.innerHTML = `
+                        ${imageUrl ? `<img src="${imageUrl}" alt="${song.album.name}">` : '<div style="width:50px;height:50px;background:var(--hover);border-radius:5px;"></div>'}
+                        <div class="song-info">
+                            <div class="song-title">${song.name}</div>
+                            <div class="song-artist">${song.artist}</div>
+                        </div>
+                    `;
+
+                    container.appendChild(item);
+                });
+            }
+
+            endGame() {
+                document.getElementById('gameSection').classList.add('hidden');
+                document.getElementById('gameOver').classList.remove('hidden');
+
+                document.getElementById('finalScore').textContent = this.score;
+                document.getElementById('songsGuessed').textContent = this.usedSongs.size;
+                document.getElementById('totalPlayed').textContent = this.songs.length;
+            }
+
+            restartGame() {
+                this.score = 0;
+                this.usedSongs.clear();
+                this.audio.pause();
+                
+                document.getElementById('gameOver').classList.add('hidden');
+                document.getElementById('authSection').classList.remove('hidden');
+                document.getElementById('spotifyToken').value = '';
+            }
+        }
+
+        // Inizializza il gioco quando la pagina è caricata
+        document.addEventListener('DOMContentLoaded', () => {
+            window.musicQuiz = new MusicQuizGame();
+        });
+    </script>
+</body>
+</html>
